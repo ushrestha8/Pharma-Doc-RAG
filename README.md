@@ -4,7 +4,7 @@ I started this project during my externship with Pfizer. Supplier quality packet
 
 **[▶ Try the live demo](https://huggingface.co/spaces/ushrestha8/pharma-doc-rag)** (click "Use sample PDF", or "Use scanned sample" to see OCR in action. If nobody has used it in a while, it takes about a minute to wake up.)
 
-![App screenshot](docs/screenshot.png)
+![App screenshot](docs/Screenshot.png)
 
 ## What it does
 
