@@ -2,7 +2,7 @@
 
 Ask plain-English questions about a multi-document pharmaceutical supplier PDF and get answers that cite the document and page they came from.
 
-**[▶ Live demo](HUGGING_FACE_SPACE_URL)** · Python · FAISS · sentence-transformers · Mistral-7B (Ollama) · Gradio · pytest
+**[▶ Live demo](https://huggingface.co/spaces/ushrestha8/pharma-doc-rag)** (free Hugging Face Space: if it has been idle it takes about a minute to wake up) · Python · FAISS · sentence-transformers · Mistral-7B (Ollama) · Gradio · pytest
 
 ![App screenshot](docs/screenshot.png)
 
@@ -67,6 +67,8 @@ pytest -q                                         # 20 tests, run offline with f
 
 I first built this as a Colab notebook (llama-cpp + Mistral-7B GGUF), then rebuilt it as a tested package. The rebuild fixed bugs I found along the way: pages classified twice, `max_tokens` larger than the context window, a min-max "relevance %" that always showed 100% for the top hit, 500-word chunks that the embedding model silently truncated, and approximate page numbers.
 
+Deploying it taught me a few things too: free Hugging Face Gradio Spaces run on ZeroGPU, which only starts if a function is marked `@spaces.GPU` and runs marked functions in a separate process. So the app keeps embeddings on CPU, keeps processing out of the marked function (otherwise the indexed PDF is lost), and gives each visitor their own session.
+
 ## Author
 
-**Utsav Shrestha** · Computer Science (Data Science), Jacksonville State University · [GitHub](https://github.com/ushrestha8) · [LinkedIn](LINKEDIN_URL)
+**Utsav Shrestha** · Computer Science (Data Science), Jacksonville State University · [GitHub](https://github.com/ushrestha8) · [LinkedIn](https://www.linkedin.com/in/ushrestha8)
