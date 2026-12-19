@@ -7,6 +7,7 @@ import gradio as gr
 from pharmarag.llm import LLM
 from pharmarag.models import DOC_TYPES
 from pharmarag.pipeline import RAGPipeline
+from pharmarag.retriever import Embedder
 
 SAMPLE_PDF = Path(__file__).parent / "data" / "sample" / "sample_pharma_packet.pdf"
 EXAMPLES = [
@@ -16,38 +17,45 @@ EXAMPLES = [
     "Is the product free of animal-origin materials?",
 ]
 
-rag = RAGPipeline(llm=LLM())
+LLM_CLIENT = LLM()
+EMBEDDER = Embedder()  # one copy of the embedding model, shared by all visitors
 
 # Hugging Face's free tier runs Gradio Spaces on "ZeroGPU", which refuses to start
 # unless at least one function is marked with @spaces.GPU. Our models run on CPU
-# (embeddings) or a hosted API (LLM), so the decorator only satisfies that check.
-# Locally the `spaces` package isn't installed and this does nothing.
+# (embeddings) or a hosted API (LLM), so we mark a function that is never called.
+# (Marked functions run in a separate process, so our real code must NOT be marked,
+# or the processed PDF would be lost when that process ends.)
 try:
     import spaces
-    gpu = spaces.GPU
-except ImportError:
-    def gpu(fn):
-        return fn
+
+    @spaces.GPU
+    def _zerogpu_startup_check():
+        return None
+except ImportError:  # running locally: nothing to do
+    pass
 
 
-@gpu
-def process(pdf_path):
+def process(pdf_path, rag):
+    """Each visitor gets their own pipeline (kept in gr.State), so uploads don't collide."""
     if not pdf_path:
-        return "Upload a PDF or click **Use sample PDF**.", ""
+        return "Upload a PDF or click **Use sample PDF**.", "", rag
+    rag = RAGPipeline(llm=LLM_CLIENT, embedder=EMBEDDER)
     try:
         stats = rag.load_pdf(pdf_path)
     except Exception as exc:
-        return f"Could not read that PDF: {exc}", ""
+        return f"Could not read that PDF: {exc}", "", None
     status = (f"**Processed {Path(pdf_path).name}**: {stats['pages']} pages, "
               f"{stats['documents']} documents, {stats['chunks']} chunks in {stats['seconds']}s")
     structure = "\n".join(
         f"- **{d.doc_type}**: page {d.page_start}" if d.page_start == d.page_end
         else f"- **{d.doc_type}**: pages {d.page_start}-{d.page_end}"
         for d in rag.docs)
-    return status, structure
+    return status, structure, rag
 
 
 def format_answer(answer) -> str:
+    if not answer.sources:
+        return answer.text
     lines = [answer.text, "", "**Sources**"]
     for n, (chunk, score) in enumerate(answer.sources, start=1):
         pages = (f"p. {chunk.page_start}" if chunk.page_start == chunk.page_end
@@ -57,9 +65,11 @@ def format_answer(answer) -> str:
     return "\n".join(lines)
 
 
-def chat(message, history, doc_filter, auto_route, k):
+def chat(message, history, rag, doc_filter, auto_route, k):
     if not message or not message.strip():
         return history, ""
+    if rag is None:
+        rag = RAGPipeline()  # empty: replies "Please upload and process a PDF first."
     doc_type = None if doc_filter == "All" else doc_filter
     answer = rag.ask(message, k=int(k), doc_type=doc_type, auto_route=auto_route)
     history = history + [{"role": "user", "content": message},
@@ -68,6 +78,7 @@ def chat(message, history, doc_filter, auto_route, k):
 
 
 with gr.Blocks(title="Pharma Document Q&A") as demo:
+    rag_state = gr.State(None)
     gr.Markdown("# Pharmaceutical Document Q&A\n"
                 "Upload a multi-document supplier PDF. The app splits it into its documents "
                 "(certificate, packaging spec, declarations...), indexes them, and answers "
@@ -89,9 +100,9 @@ with gr.Blocks(title="Pharma Document Q&A") as demo:
             question = gr.Textbox(placeholder="Ask about the document...", label="Question")
             gr.Examples(EXAMPLES, inputs=question)
 
-    process_btn.click(process, inputs=pdf, outputs=[status, structure])
-    sample_btn.click(lambda: str(SAMPLE_PDF), outputs=pdf).then(process, inputs=pdf, outputs=[status, structure])
-    question.submit(chat, inputs=[question, chatbot, doc_filter, auto_route, k], outputs=[chatbot, question])
+    process_btn.click(process, inputs=[pdf, rag_state], outputs=[status, structure, rag_state])
+    sample_btn.click(lambda: str(SAMPLE_PDF), outputs=pdf).then(process, inputs=[pdf, rag_state], outputs=[status, structure, rag_state])
+    question.submit(chat, inputs=[question, chatbot, rag_state, doc_filter, auto_route, k], outputs=[chatbot, question])
 
 
 if __name__ == "__main__":
