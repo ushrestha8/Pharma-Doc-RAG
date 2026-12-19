@@ -10,6 +10,7 @@ from pathlib import Path
 import pymupdf
 
 OUT = Path(__file__).resolve().parent.parent / "data" / "sample" / "sample_pharma_packet.pdf"
+SCANNED = OUT.with_name("sample_pharma_packet_scanned.pdf")
 BANNER = "FICTIONAL SAMPLE DOCUMENT - FOR DEMONSTRATION ONLY"
 
 PAGES = [
@@ -122,6 +123,16 @@ def main() -> None:
         page.insert_textbox(pymupdf.Rect(50, 60, 560, 760), body, fontsize=11)
     doc.save(OUT)
     print(f"Wrote {OUT} ({len(PAGES)} pages)")
+
+    # A "scanned" copy: every page turned into a picture, so there is no text layer
+    # and the app has to use OCR, like a real scanned certificate.
+    scanned = pymupdf.open()
+    for page in doc:
+        pix = page.get_pixmap(dpi=150, colorspace=pymupdf.csGRAY)
+        new_page = scanned.new_page(width=page.rect.width, height=page.rect.height)
+        new_page.insert_image(new_page.rect, pixmap=pix)
+    scanned.save(SCANNED, deflate=True)
+    print(f"Wrote {SCANNED} (image-only, needs OCR)")
 
 
 if __name__ == "__main__":

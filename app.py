@@ -10,6 +10,7 @@ from pharmarag.pipeline import RAGPipeline
 from pharmarag.retriever import Embedder
 
 SAMPLE_PDF = Path(__file__).parent / "data" / "sample" / "sample_pharma_packet.pdf"
+SCANNED_PDF = SAMPLE_PDF.with_name("sample_pharma_packet_scanned.pdf")
 EXAMPLES = [
     "What is the lot number and expiration date?",
     "What sterilization method and dose were used?",
@@ -44,7 +45,8 @@ def process(pdf_path, rag):
         stats = rag.load_pdf(pdf_path)
     except Exception as exc:
         return f"Could not read that PDF: {exc}", "", None
-    status = (f"**Processed {Path(pdf_path).name}**: {stats['pages']} pages, "
+    ocr_note = f" ({stats['ocr_pages']} scanned pages read with OCR)" if stats["ocr_pages"] else ""
+    status = (f"**Processed {Path(pdf_path).name}**: {stats['pages']} pages{ocr_note}, "
               f"{stats['documents']} documents, {stats['chunks']} chunks in {stats['seconds']}s")
     structure = "\n".join(
         f"- **{d.doc_type}**: page {d.page_start}" if d.page_start == d.page_end
@@ -82,13 +84,15 @@ with gr.Blocks(title="Pharma Document Q&A") as demo:
     gr.Markdown("# Pharmaceutical Document Q&A\n"
                 "Upload a multi-document supplier PDF. The app splits it into its documents "
                 "(certificate, packaging spec, declarations...), indexes them, and answers "
-                "questions with page citations.")
+                "questions with page citations. Scanned pages are read with OCR.\n\n"
+                "_Processing takes about 20-40 seconds: every page is classified by an LLM._")
     with gr.Row():
         with gr.Column(scale=1):
             pdf = gr.File(label="PDF", file_types=[".pdf"], type="filepath")
             with gr.Row():
                 process_btn = gr.Button("Process PDF", variant="primary")
                 sample_btn = gr.Button("Use sample PDF")
+                scanned_btn = gr.Button("Use scanned sample (OCR)")
             status = gr.Markdown("No document loaded yet.")
             structure = gr.Markdown()
             with gr.Accordion("Retrieval settings", open=False):
@@ -102,6 +106,7 @@ with gr.Blocks(title="Pharma Document Q&A") as demo:
 
     process_btn.click(process, inputs=[pdf, rag_state], outputs=[status, structure, rag_state])
     sample_btn.click(lambda: str(SAMPLE_PDF), outputs=pdf).then(process, inputs=[pdf, rag_state], outputs=[status, structure, rag_state])
+    scanned_btn.click(lambda: str(SCANNED_PDF), outputs=pdf).then(process, inputs=[pdf, rag_state], outputs=[status, structure, rag_state])
     question.submit(chat, inputs=[question, chatbot, rag_state, doc_filter, auto_route, k], outputs=[chatbot, question])
 
 

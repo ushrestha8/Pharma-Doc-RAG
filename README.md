@@ -1,74 +1,58 @@
 # Pharmaceutical Document Q&A (RAG)
 
-Ask plain-English questions about a multi-document pharmaceutical supplier PDF and get answers that cite the document and page they came from.
+I started this project during my externship with Pfizer. Supplier quality packets come in as one long PDF with a cover letter, a certificate of quality, a packaging spec, compliance declarations and more all stuck together. Finding one answer, like *"can this bag be autoclaved?"*, means scrolling through all of it. I wanted to just ask the PDF and get an answer I could check.
 
-**[▶ Live demo](https://huggingface.co/spaces/ushrestha8/pharma-doc-rag)** (free Hugging Face Space: if it has been idle it takes about a minute to wake up) · Python · FAISS · sentence-transformers · Mistral-7B (Ollama) · Gradio · pytest
+**[▶ Try the live demo](https://huggingface.co/spaces/ushrestha8/pharma-doc-rag)** (click "Use sample PDF", or "Use scanned sample" to see OCR in action. If nobody has used it in a while, it takes about a minute to wake up.)
 
 ![App screenshot](docs/screenshot.png)
 
-## The problem
+## What it does
 
-Suppliers send quality teams one "blob" PDF that bundles a cover letter, a certificate of quality, a packaging spec, compliance declarations and more. Answering a simple question ("Can this bag be autoclaved?") means digging through all of it. A generic chatbot can't be trusted here: it may invent a lot number.
+1. Reads the PDF. Many supplier documents are scans with no real text, so those pages go through OCR (Tesseract).
+2. Works out which document each page belongs to (8 types, like Certificate of Quality or BSE/TSE Declaration).
+3. Splits each document into small chunks and remembers the exact pages they came from.
+4. Finds the chunks most similar to your question (sentence-transformers + FAISS).
+5. Has an LLM answer **only** from those chunks, cite them like [1], and say "I couldn't find that" instead of guessing.
 
-## How it works
+**Built with:** Python, PyMuPDF, Tesseract OCR, sentence-transformers, FAISS, Mistral-7B (through Ollama on my laptop), Gradio, pytest
 
-```
-PDF ─► read pages ─► label each page's document type ─► group into documents
-    ─► 180-word chunks with exact page numbers ─► embed + FAISS index
-    ─► question ─► top-4 passages ─► LLM answers ONLY from them, citing [1], [2]...
-```
+## How well it works
 
-| Stage | File | Key decision |
+I wrote 21 test questions for the sample packet, including 2 whose answers aren't in it, and scored each part of the pipeline separately (`python eval/run_eval.py`).
+
+| | Mistral-7B on my laptop | Qwen3.8-27B (hosted) |
 |---|---|---|
-| Read | `pharmarag/ingest.py` | PyMuPDF text, optional OCR fallback for scanned pages |
-| Segment | `pharmarag/classify.py` | Each page labelled once (8 types). Hybrid: a cheap format rule for letters, the LLM for the rest, keyword fallback if the LLM is down |
-| Chunk | `pharmarag/chunking.py` | 180 words / 40 overlap, sized under the embedding model's 256-token limit; every chunk knows its exact pages |
-| Retrieve | `pharmarag/retriever.py` | `all-MiniLM-L6-v2` + FAISS inner product on normalized vectors (true cosine similarity); optional filter by document type |
-| Answer | `pharmarag/pipeline.py` | Numbered sources, must cite, must say "I couldn't find that" instead of guessing; temperature 0 |
-| UI | `app.py` | Gradio: upload or one-click sample PDF, document map, answers with sources |
+| Pages labelled with the right document type | 8/8 | 8/8 |
+| Right page in the top 4 results | 18/19 | 18/19 |
+| Correct answers | **18/21** | **20/21** |
+| Refused the 2 questions it couldn't answer | ✅ | ✅ |
 
-The LLM is reached through any OpenAI-compatible API, so the same code runs **Mistral-7B locally with Ollama** or a **hosted model** (used for the free demo) by changing `.env`.
+What surprised me:
+- **Mistral struggled with "no" answers.** It had the right page but missed sentences like *"Not suitable for autoclave sterilization."* The bigger model got them.
+- **The last wrong answer is a search problem, not a model problem.** "When was the lot manufactured?" pulled up the wrong page in both runs. Adding keyword search (BM25) next to vector search is my next fix.
+- **A feature I was proud of didn't help.** Letting the LLM pick which document type to search gave the same accuracy and made it about 50% slower, so I turned it off by default.
+- **Fixing the LLM sometimes meant not using it.** It kept mislabelling the cover letter because the letter *mentions* the certificate. A simple rule ("starts with *To Whom It May Concern*, ends with *Sincerely*") fixed what prompt changes couldn't.
 
-## Results
+These numbers come from one 8-page sample and questions I wrote myself, so they're for comparing versions of this project, not a general accuracy claim.
 
-Benchmark: 21 questions about the sample packet (`eval/questions.json`), including 2 whose answers are *not* in the document. Run with `python eval/run_eval.py`.
+## From notebook to project
 
-| | Mistral-7B, local (RTX 4060) | Qwen3.8-27B, hosted (Groq) |
-|---|---|---|
-| Page classification | 8/8 | 8/8 |
-| Retrieval: correct page in top 4 | 18/19 | 18/19 |
-| Retrieval: correct page ranked #1 | 14/19 | 14/19 |
-| **Answer accuracy** | **18/21 (86%)** | **20/21 (95%)** |
-| Refused both unanswerable questions | ✅ | ✅ |
-| Time for 21 questions | 32 s | 126 s |
+My first version was a Colab notebook. When I rebuilt it as a proper package with tests, I found bugs I hadn't noticed: every page was classified twice, the chunks were longer than the embedding model can read (so most of each chunk was ignored), and the "relevance %" always showed 100% for the top result no matter what.
 
-What I learned from the numbers:
-- **The 7B model's misses were on negative facts.** It had the right page but answered "couldn't find" for *"Not suitable for autoclave"* and *"without any materials of animal origin"*. The larger model got both.
-- **The remaining miss is retrieval, not generation.** "When was the lot manufactured?" matched the Chain of Custody page ("Manufactured assemblies...") instead of the certificate, so both models gave the wrong date. Hybrid keyword + vector search (BM25) is the next fix.
-- **LLM query routing didn't pay off at this scale:** identical accuracy with routing on vs off, but about 50% slower. It's off by default in the app and kept as an option for long PDFs.
-- **Classification:** LLM-only got 7/8 pages (it labelled a cover letter as a certificate because the letter *mentions* the certificate). A prompt tweak just moved the error. A simple format rule for letters fixed it: 8/8.
-
-**Limitations (honest):** one fictional 8-page packet and 21 questions I wrote; answers graded by expected keywords. Good for comparing versions of this system, not a general accuracy claim.
-
-## Run it locally
+## Run it yourself
 
 ```bash
-python -m venv venv && venv\Scripts\activate      # macOS/Linux: source venv/bin/activate
+python -m venv venv
+venv\Scripts\activate            # Mac/Linux: source venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env                            # then edit .env
-ollama pull mistral                               # or point .env at a hosted API
-python app.py                                     # http://localhost:7860
-pytest -q                                         # 20 tests, run offline with fakes
+copy .env.example .env           # pick Ollama (local) or a hosted API
+ollama pull mistral
+python app.py                    # http://localhost:7860
+pytest -q
 ```
+For scanned PDFs, also install Tesseract (Windows: `winget install -e --id UB-Mannheim.TesseractOCR`, Mac: `brew install tesseract`). Without it, the app still works on normal PDFs.
 
-**Data:** `data/sample/sample_pharma_packet.pdf` is generated by `scripts/make_sample_pdf.py`. Every company, product and lot number in it is fictional.
+The sample PDFs (`data/sample/`, a normal one and a scanned copy) are made up by `scripts/make_sample_pdf.py`. No real company or Pfizer documents are in this repo.
 
-## Background
-
-I first built this as a Colab notebook (llama-cpp + Mistral-7B GGUF), then rebuilt it as a tested package. The rebuild fixed bugs I found along the way: pages classified twice, `max_tokens` larger than the context window, a min-max "relevance %" that always showed 100% for the top hit, 500-word chunks that the embedding model silently truncated, and approximate page numbers.
-
-Deploying it taught me a few things too: free Hugging Face Gradio Spaces run on ZeroGPU, which only starts if a function is marked `@spaces.GPU` and runs marked functions in a separate process. So the app keeps embeddings on CPU, keeps processing out of the marked function (otherwise the indexed PDF is lost), and gives each visitor their own session.
-
-## Author
-
-**Utsav Shrestha** · Computer Science (Data Science), Jacksonville State University · [GitHub](https://github.com/ushrestha8) · [LinkedIn](https://www.linkedin.com/in/ushrestha8)
+---
+Utsav Shrestha · CS (Data Science), Jacksonville State University · [LinkedIn](https://www.linkedin.com/in/ushrestha8) · [GitHub](https://github.com/ushrestha8)

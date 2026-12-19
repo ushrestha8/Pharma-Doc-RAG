@@ -88,9 +88,12 @@ def main():
     parser.add_argument("--label", default=None, help="name for this run in the results file")
     parser.add_argument("--no-route", action="store_true", help="disable LLM query routing")
     parser.add_argument("-k", type=int, default=4)
+    parser.add_argument("--pdf", help="evaluate a different copy of the packet, e.g. the scanned one")
     args = parser.parse_args()
 
     spec = json.loads((ROOT / "eval" / "questions.json").read_text(encoding="utf-8"))
+    if args.pdf:
+        spec["pdf"] = args.pdf
     llm = LLM(model=args.model)
     try:  # fail fast if the model name, key or server is wrong
         llm.chat("Reply with the word OK.", max_tokens=5)
@@ -101,6 +104,7 @@ def main():
     result["seconds"] = round(time.perf_counter() - start, 1)
     result["model"] = args.label or llm.model
     result["routing"] = not args.no_route
+    result["pdf"] = spec["pdf"]
 
     print("\n=== Results ===")
     for key, value in result.items():
@@ -109,7 +113,7 @@ def main():
 
     out = ROOT / "eval" / "results"
     out.mkdir(exist_ok=True)
-    name = re.sub(r"[^A-Za-z0-9._-]", "_", f"{result['model']}{'' if result['routing'] else '_noroute'}")
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", f"{result['model']}{'' if result['routing'] else '_noroute'}{'_scanned' if 'scanned' in spec['pdf'] else ''}")
     (out / f"{name}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(f"\nSaved details to eval/results/{name}.json")
 

@@ -59,6 +59,7 @@ class RAGPipeline:
         self.retriever.build(chunks)
         return {
             "pages": len(pages),
+            "ocr_pages": sum(p.ocr for p in pages),
             "documents": len(self.docs),
             "chunks": len(chunks),
             "seconds": round(time.perf_counter() - start, 1),

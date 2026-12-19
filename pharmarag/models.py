@@ -12,6 +12,7 @@ class Page:
     page_num: int              # starts at 1, like a PDF viewer
     text: str
     doc_type: Optional[str] = None
+    ocr: bool = False          # True if the text came from OCR (scanned page)
 
 @dataclass
 class LogicalDocument:
