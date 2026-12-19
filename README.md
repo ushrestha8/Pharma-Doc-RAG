@@ -4,7 +4,7 @@ Ask plain-English questions about a multi-document pharmaceutical supplier PDF a
 
 **[▶ Live demo](https://huggingface.co/spaces/ushrestha8/pharma-doc-rag)** (free Hugging Face Space: if it has been idle it takes about a minute to wake up) · Python · FAISS · sentence-transformers · Mistral-7B (Ollama) · Gradio · pytest
 
-![App screenshot](docs/screenshot.png)
+![App screenshot](docs/Screenshot.png)
 
 ## The problem
 
