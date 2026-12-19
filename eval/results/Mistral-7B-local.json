@@ -1,0 +1,179 @@
+{
+  "page_classification": "8/8",
+  "retrieval_hit@1": "14/19",
+  "retrieval_hit@4": "18/19",
+  "answer_accuracy": "18/21",
+  "rows": [
+    {
+      "q": "What is the lot number?",
+      "answer": "The lot number is NW2405-117 [1, 2, 4].",
+      "correct": true,
+      "hit@1": false,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "When does this lot expire?",
+      "answer": "The lot NW2405-117 expires on 2027-05-13 [3].",
+      "correct": true,
+      "hit@1": false,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "When was the lot manufactured?",
+      "answer": "The lot was manufactured on 2024-05-02 [1].",
+      "correct": false,
+      "hit@1": false,
+      "hit@4": false,
+      "searched": "all"
+    },
+    {
+      "q": "What sterilization dose was delivered to this lot?",
+      "answer": "The sterilization dose delivered to this lot is 31.4 kGy [1].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "How many units were released?",
+      "answer": "The document [3] states that 1,200 units were released. [3, page 2]",
+      "correct": true,
+      "hit@1": false,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "What was the bacterial endotoxin result?",
+      "answer": "The bacterial endotoxin result was < 0.25 EU/mL [1].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "Certificate Of Quality"
+    },
+    {
+      "q": "Did the leak test pass?",
+      "answer": "Yes, the leak test passed [1].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "Certificate Of Quality"
+    },
+    {
+      "q": "Can this bag be sterilized in an autoclave?",
+      "answer": "I couldn't find that in the document. [1]",
+      "correct": false,
+      "hit@1": false,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "What are the recommended storage temperatures?",
+      "answer": "The recommended storage temperatures are 15 to 30 degrees C [1].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "What is the shelf life?",
+      "answer": "The shelf life is 36 months from the date of manufacture, according to [1].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "How many bags are in each shipping carton?",
+      "answer": "10 bags [1]",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "What changed in packaging revision C?",
+      "answer": "In packaging revision C, a second low-density polyethylene (LDPE) outer bag was added [1].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "Packaging Specification"
+    },
+    {
+      "q": "Does the product contain materials of animal origin?",
+      "answer": "I couldn't find that in the document. [1]",
+      "correct": false,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "What material is the fluid contact layer made of?",
+      "answer": "The fluid contact layer is made of ultra-low-density polyethylene (ULDPE) [1].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "What is the tubing made of?",
+      "answer": "The tubing is made of platinum-cured silicone [1].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "Which ISO certifications does the supplier hold?",
+      "answer": "The supplier, Northwind BioComponents, Inc., holds ISO 9001:2015 (certificate 44-QM-2291) and ISO 13485:2016 (certificate 44-MD-1187). [1]",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "Supplier Qualification"
+    },
+    {
+      "q": "When was the supplier last audited?",
+      "answer": "The supplier was last audited on 2024-02-07 [1].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "Supplier Qualification"
+    },
+    {
+      "q": "Which company performed the gamma irradiation?",
+      "answer": "The gamma irradiation was performed by Bright Sterilization Services [1, 3].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "When was the lot shipped to the customer?",
+      "answer": "The lot was shipped to the customer on 2024-05-22 [1].",
+      "correct": true,
+      "hit@1": true,
+      "hit@4": true,
+      "searched": "all"
+    },
+    {
+      "q": "Who is the CEO of the supplier?",
+      "answer": "I couldn't find that in the document.",
+      "correct": true,
+      "hit@1": null,
+      "hit@4": null,
+      "searched": "all"
+    },
+    {
+      "q": "What is the price per bag?",
+      "answer": "I couldn't find that in the documents provided.",
+      "correct": true,
+      "hit@1": null,
+      "hit@4": null,
+      "searched": "all"
+    }
+  ],
+  "seconds": 46.7,
+  "model": "Mistral-7B-local",
+  "routing": true
+}

@@ -1,0 +1,36 @@
+{
+  "pdf": "data/sample/sample_pharma_packet.pdf",
+  "page_types": {
+    "1": "Cover Letter",
+    "2": "Certificate Of Quality",
+    "3": "Certificate Of Quality",
+    "4": "Packaging Specification",
+    "5": "Bse/Tse Declaration",
+    "6": "Material Description",
+    "7": "Supplier Qualification",
+    "8": "Chain Of Custody"
+  },
+  "questions": [
+    {"q": "What is the lot number?", "pages": [2, 3], "must_include": ["NW2405-117"]},
+    {"q": "When does this lot expire?", "pages": [2], "must_include": ["2027-05-13"]},
+    {"q": "When was the lot manufactured?", "pages": [2], "must_include": ["2024-05-14"]},
+    {"q": "What sterilization dose was delivered to this lot?", "pages": [2], "must_include": ["31.4"]},
+    {"q": "How many units were released?", "pages": [2], "must_include": ["1,200"]},
+    {"q": "What was the bacterial endotoxin result?", "pages": [3], "must_include": ["0.25"]},
+    {"q": "Did the leak test pass?", "pages": [3], "any_of": ["pass", "yes", "no leaks"]},
+    {"q": "Can this bag be sterilized in an autoclave?", "pages": [6, 3], "any_of": ["not suitable", "cannot", "can't", "not compatible", "should not", "not be autoclaved"]},
+    {"q": "What are the recommended storage temperatures?", "pages": [1], "must_include": ["15", "30"]},
+    {"q": "What is the shelf life?", "pages": [1], "must_include": ["36 months"]},
+    {"q": "How many bags are in each shipping carton?", "pages": [4], "must_include": ["10"]},
+    {"q": "What changed in packaging revision C?", "pages": [4], "must_include": ["second"]},
+    {"q": "Does the product contain materials of animal origin?", "pages": [5], "any_of": ["no ", "not", "without", "free of"]},
+    {"q": "What material is the fluid contact layer made of?", "pages": [6], "must_include": ["ULDPE"]},
+    {"q": "What is the tubing made of?", "pages": [6], "must_include": ["silicone"]},
+    {"q": "Which ISO certifications does the supplier hold?", "pages": [7], "must_include": ["9001", "13485"]},
+    {"q": "When was the supplier last audited?", "pages": [7], "must_include": ["2024-02-07"]},
+    {"q": "Which company performed the gamma irradiation?", "pages": [8], "must_include": ["Bright Sterilization"]},
+    {"q": "When was the lot shipped to the customer?", "pages": [8], "must_include": ["2024-05-22"]},
+    {"q": "Who is the CEO of the supplier?", "pages": [], "must_include": ["couldn't find"]},
+    {"q": "What is the price per bag?", "pages": [], "must_include": ["couldn't find"]}
+  ]
+}

@@ -83,4 +83,4 @@ with gr.Blocks(title="Pharma Document Q&A") as demo:
 
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(ssr_mode=False)

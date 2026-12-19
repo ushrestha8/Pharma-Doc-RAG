@@ -1,5 +1,6 @@
 from openai import OpenAI
 from . import config
+import re
 
 class LLM:
     """Talks to any OpenAI-compatible chat API: Ollama locally, or a hosted one."""
@@ -16,4 +17,5 @@ class LLM:
             max_tokens=max_tokens,
             temperature=temperature,
         )
-        return response.choices[0].message.content or ""
+        text = response.choices[0].message.content or ""
+        return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
