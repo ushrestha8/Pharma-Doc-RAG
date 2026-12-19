@@ -2,7 +2,7 @@
 
 I started this project during my externship with Pfizer. Supplier quality packets come in as one long PDF with a cover letter, a certificate of quality, a packaging spec, compliance declarations and more all stuck together. Finding one answer, like *"can this bag be autoclaved?"*, means scrolling through all of it. I wanted to just ask the PDF and get an answer I could check.
 
-**[▶ Try the live demo](https://huggingface.co/spaces/ushrestha8/pharma-doc-rag)** (click "Use sample PDF", or "Use scanned sample" to see OCR in action. If nobody has used it in a while, it takes about a minute to wake up.)
+**[▶ Try the live demo](https://huggingface.co/spaces/ushrestha8/pharma-doc-rag)** (click "Use sample PDF", or "Use scanned sample" to see OCR in action.)
 
 ![App screenshot](docs/Screenshot.png)
 
