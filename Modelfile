@@ -1,0 +1,3 @@
+FROM mistral
+PARAMETER num_ctx 4096
+PARAMETER num_gpu 28
