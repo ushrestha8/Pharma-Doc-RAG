@@ -3,6 +3,7 @@ from pharmarag.models import LogicalDocument, Page
 
 
 def make_doc(words_per_page):
+    """A fake document whose words say which page they are on: p1w0 p1w1 ..."""
     pages = [Page(n, " ".join(f"p{n}w{i}" for i in range(count)))
              for n, count in enumerate(words_per_page, start=1)]
     return LogicalDocument("doc_0", "Certificate Of Quality", pages)

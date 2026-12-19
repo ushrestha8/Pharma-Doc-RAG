@@ -9,7 +9,11 @@ OVERLAP_WORDS = 40
 
 def chunk_document(doc: LogicalDocument, size: int = CHUNK_WORDS,
                    overlap: int = OVERLAP_WORDS) -> List[Chunk]:
-    """Split one document into overlapping word windows with exact page numbers."""
+    """Split one logical document into overlapping word windows.
+
+    Every word remembers which page it came from, so each chunk knows its exact
+    first and last page (the notebook could only estimate this).
+    """
     if overlap >= size:
         raise ValueError("overlap must be smaller than size")
 
