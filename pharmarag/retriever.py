@@ -19,7 +19,7 @@ class Embedder:
     def encode(self, texts: List[str]) -> np.ndarray:
         if self._model is None:
             from sentence_transformers import SentenceTransformer
-            self._model = SentenceTransformer(self.model_name)
+            self._model = SentenceTransformer(self.model_name, device="cpu")
         # normalize_embeddings=True makes every vector length 1, so the inner
         # product FAISS computes below IS the cosine similarity.
         vectors = self._model.encode(texts, normalize_embeddings=True)
@@ -44,7 +44,11 @@ class Retriever:
 
     def search(self, query: str, k: int = 4,
                doc_type: Optional[str] = None) -> List[Tuple[Chunk, float]]:
-        """Return the k most similar chunks with their cosine similarity (-1 to 1)."""
+        """Return the k most similar chunks with their cosine similarity (-1 to 1).
+
+        If doc_type is given, only chunks of that type are returned. We rank all
+        chunks and then filter, which is exact and plenty fast for a few thousand chunks.
+        """
         if self.index is None or not self.chunks:
             return []
         query_vec = self.embedder.encode([query])

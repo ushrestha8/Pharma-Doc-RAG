@@ -18,7 +18,19 @@ EXAMPLES = [
 
 rag = RAGPipeline(llm=LLM())
 
+# Hugging Face's free tier runs Gradio Spaces on "ZeroGPU", which refuses to start
+# unless at least one function is marked with @spaces.GPU. Our models run on CPU
+# (embeddings) or a hosted API (LLM), so the decorator only satisfies that check.
+# Locally the `spaces` package isn't installed and this does nothing.
+try:
+    import spaces
+    gpu = spaces.GPU
+except ImportError:
+    def gpu(fn):
+        return fn
 
+
+@gpu
 def process(pdf_path):
     if not pdf_path:
         return "Upload a PDF or click **Use sample PDF**.", ""
@@ -70,7 +82,7 @@ with gr.Blocks(title="Pharma Document Q&A") as demo:
             structure = gr.Markdown()
             with gr.Accordion("Retrieval settings", open=False):
                 doc_filter = gr.Dropdown(["All"] + DOC_TYPES, value="All", label="Only search this document type")
-                auto_route = gr.Checkbox(True, label="Let the LLM pick the document type (with safety net)")
+                auto_route = gr.Checkbox(False, label="Let the LLM pick the document type (with safety net)")
                 k = gr.Slider(1, 8, value=4, step=1, label="Passages to retrieve")
         with gr.Column(scale=2):
             chatbot = gr.Chatbot(height=480, label="Answers")
